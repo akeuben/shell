@@ -4,7 +4,7 @@
 in pkgs.stdenv.mkDerivation { 
     inherit pname version;
 
-    src = ./.;
+    src = ./..;
 
     nativeBuildInputs = with pkgs; [
         meson
@@ -15,7 +15,10 @@ in pkgs.stdenv.mkDerivation {
         cmake
         libyaml
         wrapGAppsHook4
-    ];
+        wayland-scanner
+    ] ++ [
+        (import ./wl-vapi-gen.nix {inherit pkgs;})
+    ]; 
 
     buildInputs = let 
         astalDeps = with astal.packages.${system}; [
@@ -23,6 +26,7 @@ in pkgs.stdenv.mkDerivation {
             apps
             io
             battery
+            greet
             wireplumber 
             network 
             mpris 
@@ -30,7 +34,7 @@ in pkgs.stdenv.mkDerivation {
             tray 
             bluetooth
             hyprland
-            greet
+            wl
         ];
         deps = with pkgs; [
             libadwaita
@@ -39,6 +43,7 @@ in pkgs.stdenv.mkDerivation {
             libgee
             adwaita-icon-theme
             librsvg
+            wayland
         ];
     in 
         astalDeps ++ deps;

@@ -1,7 +1,7 @@
 {pkgs, astal, system}: pkgs.stdenv.mkDerivation { 
     pname = "kappashell-desktop";
     version = "0.1.0";
-    src = ./.;
+    src = ../.;
 
     nativeBuildInputs = with pkgs; [
         meson
@@ -12,7 +12,10 @@
         cmake
         libyaml
         wrapGAppsHook4
-    ];
+        wayland-scanner
+    ] ++ [
+        (import ./wl-vapi-gen.nix {inherit pkgs;})
+    ]; 
 
     buildInputs = let 
         astalDeps = with astal.packages.${system}; [
@@ -28,6 +31,7 @@
             tray 
             bluetooth
             hyprland
+            wl
         ];
         deps = with pkgs; [
             libadwaita
@@ -36,6 +40,7 @@
             libgee
             adwaita-icon-theme
             librsvg
+            wayland
         ];
     in 
         astalDeps ++ deps;

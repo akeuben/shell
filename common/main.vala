@@ -86,18 +86,6 @@ public abstract class KappashellApplication : Gtk.Application {
         popups.open_popup(content, anchor);
     }
 
-    public void dim() {
-        this.bars.foreach((monitor, bar) => {
-            bar.dim();
-        });
-    }
-
-    public void undim() {
-        this.bars.foreach((monitor, bar) => {
-            bar.undim();
-        });
-    }
-
     public void closePopup(string side) {
         var anchor = Astal.WindowAnchor.NONE;
         if(side == "left") anchor = Astal.WindowAnchor.LEFT;
