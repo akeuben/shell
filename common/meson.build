@@ -17,6 +17,8 @@ dependencies = [
   dependency('astal-mpris-0.1'),
   dependency('astal-power-profiles-0.1'),
   dependency('astal-tray-0.1'),
+  dependency('astal-wl-0.1'),
+  dependency('wayland-client'),
   dependency('astal-bluetooth-0.1'),
   dependency('astal-hyprland-0.1'),
   dependency('libnm'),
@@ -30,9 +32,9 @@ dependencies = [
 resource = import('gnome').compile_resources(
   'data',
   files('gresource.xml'),
-  source_dir: meson.current_build_dir(),
+  source_dir: meson.current_source_dir(),
 )
 
-common_lib = library('kappashell-common', [sources, resource], dependencies: dependencies, install: true, link_args: ['-lm'])
+common_lib = library('kappashell-common', [sources, resource], dependencies: dependencies + protocol_deps, install: true, link_args: ['-lm'])
 
 common = declare_dependency(link_with: common_lib, dependencies: dependencies, include_directories: include_directories('.'))

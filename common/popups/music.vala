@@ -1,15 +1,19 @@
 namespace Kappashell {
     public class MusicPopup : PopupContent {
 
-        private static AstalMpris.Mpris mpris = AstalMpris.get_default();
+        private static AstalMpris.Mpris mpris = null;
 
         public static MusicPopup create(ConfigNode config) throws PopupConfigError {
             return new MusicPopup();
         }
 
         public override Gtk.Widget build (Kappashell.PopupEnvironment environment) {
+            if (mpris == null) {
+                mpris = AstalMpris.get_default();
+            }
             var box = new Gtk.Box(environment.orientation, 10);
             box.add_css_class("inset");
+            box.add_css_class("music");
 
             var carousel = new Adw.Carousel();
             box.append(carousel);
@@ -23,7 +27,24 @@ namespace Kappashell {
             }
 
             mpris.player_added.connect((player) => {
+                if(carousel.get_n_pages() == 1) {
+                    carousel.remove(carousel.get_first_child());
+                }
                 carousel.append(createPlayer(player, environment));
+            });
+
+            mpris.player_closed.connect((player) => {
+                Gtk.Widget current = carousel.get_first_child();
+                while(current != null) {
+                    if(current.get_data<AstalMpris.Player>("player").bus_name == player.bus_name) {
+                        carousel.remove(current);
+                        break;
+                    }
+                    current = current.get_next_sibling();
+                }
+                if(carousel.get_n_pages() == 0) {
+                    carousel.append(new Gtk.Label("No active audio players."));
+                }
             });
 
             return box;
@@ -31,6 +52,7 @@ namespace Kappashell {
 
         public Gtk.Widget createPlayer(AstalMpris.Player player, Kappashell.PopupEnvironment environment) {
             var overlay = new Gtk.Overlay();
+            overlay.set_data<AstalMpris.Player>("player", player);
             overlay.hexpand = true;
             overlay.vexpand = true;
             overlay.set_child(new PlaybackBackgroundWidget(player));

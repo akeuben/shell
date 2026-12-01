@@ -11,7 +11,11 @@
         gobject-introspection
         cmake
         libyaml
-    ];
+        wrapGAppsHook4
+        wayland-scanner
+    ] ++ [
+        (import ./wl-vapi-gen.nix {inherit pkgs;})
+    ]; 
 
     buildInputs = let 
         astalDeps = with astal.packages.${system}; [
@@ -19,6 +23,7 @@
             apps
             io
             battery
+            greet
             wireplumber 
             network 
             mpris 
@@ -26,12 +31,16 @@
             tray 
             bluetooth
             hyprland
+            wl
         ];
         deps = with pkgs; [
             libadwaita
             networkmanager
             json-glib
             libgee
+            adwaita-icon-theme
+            librsvg
+            wayland
         ];
     in 
         astalDeps ++ deps;
