@@ -1,6 +1,9 @@
-{pkgs, astal, system}: pkgs.stdenv.mkDerivation { 
-    pname = "kappashell-desktop";
+{pkgs, astal, system}: let 
+    pname = "kappashell-greeter";
     version = "0.1.0";
+in pkgs.stdenv.mkDerivation { 
+    inherit pname version;
+
     src = ./.;
 
     nativeBuildInputs = with pkgs; [
@@ -12,7 +15,10 @@
         cmake
         libyaml
         wrapGAppsHook4
-    ];
+        wayland-scanner
+    ] ++ [
+        (import ./wl-vapi-gen.nix {inherit pkgs;})
+    ]; 
 
     buildInputs = let 
         astalDeps = with astal.packages.${system}; [
@@ -28,6 +34,7 @@
             tray 
             bluetooth
             hyprland
+            wl
         ];
         deps = with pkgs; [
             libadwaita
@@ -36,7 +43,13 @@
             libgee
             adwaita-icon-theme
             librsvg
+            wayland
         ];
     in 
         astalDeps ++ deps;
+        
+    preFixup = ''
+        glib-compile-schemas --strict \
+            "$out/share/gsettings-schemas/${pname}-${version}/glib-2.0/schemas"
+    '';
 }

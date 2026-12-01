@@ -12,16 +12,16 @@
         pkgs = nixpkgs.legacyPackages.${system};
     in {
         packages.${system} = {
-            kappashell-desktop = import ./desktop.nix {
+             kappashell-desktop = import ./nix/desktop.nix {
                 inherit pkgs astal system;
             };
 
-            kappashell-greeter = import ./greeter.nix {
+            kappashell-greeter = import ./nix/greeter.nix {
                 inherit pkgs astal system;
             };
         };
 
-        devShells.${system}.default = import ./shell.nix {
+        devShells.${system}.default = import ./nix/shell.nix {
             inherit pkgs astal system;
             desktop = self.packages.${system}.kappashell-desktop;
             greeter = self.packages.${system}.kappashell-greeter;

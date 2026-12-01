@@ -60,15 +60,6 @@ namespace Kappashell {
             right.close();
             overlay.close();
         }
-
-        public void dim() {
-            overlay.add_css_class("dim");
-            print("DIMMING!");
-        }
-
-        public void undim() {
-            overlay.remove_css_class("dim");
-        }
     }
 
     class Bar : Astal.Window {
@@ -278,7 +269,7 @@ namespace Kappashell {
         public Overlay(Gdk.Monitor monitor) {
             namespace = "kappashell.desktop.bar.overlay";
             exclusivity = Astal.Exclusivity.NORMAL;
-            layer = Astal.Layer.TOP;
+            layer = Astal.Layer.OVERLAY;
             keymode = Astal.Keymode.NONE;
             gdkmonitor = monitor;
             anchor = Astal.WindowAnchor.TOP | Astal.WindowAnchor.LEFT | Astal.WindowAnchor.BOTTOM | Astal.WindowAnchor.RIGHT;
