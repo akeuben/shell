@@ -4,7 +4,7 @@
 in pkgs.stdenv.mkDerivation { 
     inherit pname version;
 
-    src = ./.;
+    src = ./..;
 
     nativeBuildInputs = with pkgs; [
         meson

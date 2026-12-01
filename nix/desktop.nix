@@ -1,7 +1,7 @@
 {pkgs, astal, system}: pkgs.stdenv.mkDerivation { 
     pname = "kappashell-desktop";
     version = "0.1.0";
-    src = ./.;
+    src = ../.;
 
     nativeBuildInputs = with pkgs; [
         meson
