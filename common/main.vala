@@ -59,6 +59,7 @@ public abstract class KappashellApplication : Gtk.Application {
 
             error_window = new ErrorWindow();
             popups = new Kappashell.PopupSet();
+            popups.add_windows(this);
 
             sync_monitors();
             this.monitor_list.items_changed.connect((pos, removed, added) => {

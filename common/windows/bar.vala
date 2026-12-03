@@ -269,7 +269,7 @@ namespace Kappashell {
         public Overlay(Gdk.Monitor monitor) {
             namespace = "kappashell.desktop.bar.overlay";
             exclusivity = Astal.Exclusivity.NORMAL;
-            layer = Astal.Layer.OVERLAY;
+            layer = Astal.Layer.TOP;
             keymode = Astal.Keymode.NONE;
             gdkmonitor = monitor;
             anchor = Astal.WindowAnchor.TOP | Astal.WindowAnchor.LEFT | Astal.WindowAnchor.BOTTOM | Astal.WindowAnchor.RIGHT;

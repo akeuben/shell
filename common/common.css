@@ -77,6 +77,10 @@ button {
     background-color: #000000aa;
 }
 
+.popup-window.fullscreen {
+    border-radius: 0px;
+}
+
 .popup-window {
     background: transparent;
     transition: background-color 0.25s linear;
