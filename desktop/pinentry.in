@@ -4,6 +4,52 @@ set -euo pipefail
 title="GPG authentication"
 description="Enter your passphrase"
 
+# Decode Assuan percent encoding (%XX).
+decode() {
+    local input="$1"
+    local output=""
+    local hex char
+
+    while [[ "$input" == *%* ]]; do
+        output+="${input%%\%*}"
+        input="${input#*%}"
+
+        if [[ ${#input} -ge 2 ]]; then
+            hex="${input:0:2}"
+            printf -v char '%b' "\\x$hex"
+            output+="$char"
+            input="${input:2}"
+        else
+            output+="%"
+        fi
+    done
+
+    REPLY="${output}${input}"
+}
+
+# Encode data for Assuan D responses.
+encode() {
+    local input="$1"
+    local output=""
+    local i char hex
+
+    for ((i = 0; i < ${#input}; i++)); do
+        char="${input:i:1}"
+
+        case "$char" in
+            [a-zA-Z0-9._~-])
+                output+="$char"
+                ;;
+            *)
+                printf -v hex '%%%02X' "'$char"
+                output+="$hex"
+                ;;
+        esac
+    done
+
+    REPLY="$output"
+}
+
 printf 'OK ready\n'
 
 while IFS= read -r line; do
@@ -12,36 +58,47 @@ while IFS= read -r line; do
 
     case "$command" in
         SETTITLE)
-            title=$(python3 -c \
-                'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' \
-                "$value")
+            decode "$value"
+            title="$REPLY"
             printf 'OK\n'
             ;;
+
         SETDESC)
-            description=$(python3 -c \
-                'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' \
-                "$value")
+            decode "$value"
+            description="$REPLY"
             printf 'OK\n'
             ;;
-        SETPROMPT|OPTION|SETOK|SETCANCEL|SETERROR|SETKEYINFO|SETREPEAT)
+
+        SETPROMPT|SETOK|SETCANCEL|SETERROR|SETREPEAT|SETQUALITYBAR)
             printf 'OK\n'
             ;;
+
+        OPTION|SETKEYINFO|SETNOTOK)
+            printf 'OK\n'
+            ;;
+
         GETPIN)
             if secret=$(@SHELL_EXECUTABLE@ request secret \
                 "$title" "$description"); then
-                encoded=$(printf '%s' "$secret" | python3 -c \
-                    'import sys,urllib.parse; print(urllib.parse.quote(sys.stdin.read(), safe=""))')
-                printf 'D %s\nOK\n' "$encoded"
+                encode "$secret"
+                printf 'D %s\nOK\n' "$REPLY"
             else
                 printf 'ERR 83886179 Operation cancelled\n'
             fi
             ;;
+
+        CONFIRM)
+            printf 'ERR 83886179 Operation cancelled\n'
+            ;;
+
         BYE)
             printf 'OK closing connection\n'
             exit 0
             ;;
+
         *)
             printf 'OK\n'
             ;;
     esac
 done
+
