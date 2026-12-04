@@ -63,12 +63,13 @@ namespace Kappashell {
         protected Gtk.Box build_frame() {
             var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 12);
             box.add_css_class("request");
+            box.width_request = 500;
 
             if(title != "") {
                 var label = new Gtk.Label(title);
                 label.add_css_class("request-title");
-                label.halign = Gtk.Align.START;
-                label.xalign = 0;
+                label.halign = Gtk.Align.CENTER;
+                label.xalign = 0.5f;
                 label.wrap = true;
                 label.max_width_chars = 48;
                 box.append(label);
