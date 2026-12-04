@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+title=""
+description=""
+buttons=""
+
+while (($#)); do
+    case "$1" in
+        --title|-t)
+            title="${2-}"
+            shift 2
+            ;;
+        --description|-d|--text)
+            description="${2-}"
+            shift 2
+            ;;
+        --buttons|-b)
+            buttons="${2-}"
+            shift 2
+            ;;
+        *)
+            shift
+            ;;
+    esac
+done
+
+@SHELL_EXECUTABLE@ request option \
+    "$title" \
+    "$description" \
+    "$buttons"
+echo

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+title="GPG authentication"
+description="Enter your passphrase"
+
+printf 'OK ready\n'
+
+while IFS= read -r line; do
+    command="${line%% *}"
+    value="${line#* }"
+
+    case "$command" in
+        SETTITLE)
+            title=$(python3 -c \
+                'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' \
+                "$value")
+            printf 'OK\n'
+            ;;
+        SETDESC)
+            description=$(python3 -c \
+                'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' \
+                "$value")
+            printf 'OK\n'
+            ;;
+        SETPROMPT|OPTION|SETOK|SETCANCEL|SETERROR|SETKEYINFO|SETREPEAT)
+            printf 'OK\n'
+            ;;
+        GETPIN)
+            if secret=$(@SHELL_EXECUTABLE@ request secret \
+                "$title" "$description"); then
+                encoded=$(printf '%s' "$secret" | python3 -c \
+                    'import sys,urllib.parse; print(urllib.parse.quote(sys.stdin.read(), safe=""))')
+                printf 'D %s\nOK\n' "$encoded"
+            else
+                printf 'ERR 83886179 Operation cancelled\n'
+            fi
+            ;;
+        BYE)
+            printf 'OK closing connection\n'
+            exit 0
+            ;;
+        *)
+            printf 'OK\n'
+            ;;
+    esac
+done

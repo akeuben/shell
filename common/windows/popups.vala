@@ -38,10 +38,26 @@ namespace Kappashell {
             session.open_popup(popup, side);
         }
 
-        public void close_popup(Astal.WindowAnchor side) {
-            if(session != null) {
-                session.close_popup_on(side);
+        public void open_request(Request request) {
+            if(application == null) {
+                warning("Popup opened before add_windows() was called");
+                return;
             }
+
+            var side = Astal.WindowAnchor.BOTTOM;
+
+            if(session == null) {
+                session = new Popup(side);
+                session.finished.connect(on_session_finished);
+                application.add_window(session);
+                session.begin();
+            }
+
+            session.open_request(request, side);
+        }
+
+        public void close_popup() {
+            session?.close_popup();
         }
 
         private void on_session_finished() {
@@ -135,6 +151,7 @@ namespace Kappashell {
         public signal void finished();
 
         private GenericArray<PopupEntry> stack = new GenericArray<PopupEntry>();
+        private Queue<PopupEntry> requests = new Queue<PopupEntry>();
         private PopupEntry? displayed = null;
 
         // A popup is currently sliding away; nothing else happens until it is gone.
@@ -206,29 +223,32 @@ namespace Kappashell {
             reconcile();
         }
 
+        public void open_request(Request request, Astal.WindowAnchor side) {
+            requests.push_tail(new PopupEntry(request, side));
+
+            if(ready) {
+                this.add_css_class("dim");
+            }
+
+            reconcile();
+        }
+
         /**
          * Closes the popup on top of the stack.
          */
         public void close_popup() {
+            if(!requests.is_empty()) {
+                requests.pop_head();
+                stack_changed();
+                return;
+            }
+
             if(stack.length == 0) {
                 return;
             }
 
             stack.remove_index(stack.length - 1);
             stack_changed();
-        }
-
-        /**
-         * Closes the topmost popup that was opened on `side`.
-         */
-        public void close_popup_on(Astal.WindowAnchor side) {
-            for(var i = (int) stack.length - 1; i >= 0; i--) {
-                if(stack[i].side == side) {
-                    stack.remove_index(i);
-                    stack_changed();
-                    return;
-                }
-            }
         }
 
         /**
@@ -246,7 +266,7 @@ namespace Kappashell {
         }
 
         private void stack_changed() {
-            if(stack.length == 0) {
+            if(stack.length == 0 && requests.is_empty()) {
                 // The last popup is on its way out; fade the background with it.
                 this.remove_css_class("dim");
             }
@@ -266,6 +286,7 @@ namespace Kappashell {
             }
 
             PopupEntry? top = stack.length > 0 ? stack[stack.length - 1] : null;
+            top = requests.is_empty() ? top : requests.peek_head();
 
             if(displayed != null && displayed != top) {
                 var leaving = displayed;
@@ -308,6 +329,10 @@ namespace Kappashell {
             this.set_child(null);
             displayed = null;
 
+            if(leaving.content is Request) {
+                ((Request) leaving.content).cancel();
+            }
+
             if(!stack_contains(leaving)) {
                 // Closed for good, so release its content. Entries that are
                 // only covered keep their view for when we come back to them.
@@ -338,6 +363,13 @@ namespace Kappashell {
             GLib.Idle.add(() => {
                 if(!closed && displayed == entry && stack_contains(entry)) {
                     entry.view.reveal();
+                }
+                if(!closed && displayed == entry && requests.find(entry) != null) {
+                    entry.view.reveal();
+                    ((Request)entry.content).focus();
+                    ((Request)entry.content).resolved.connect(() => {
+                        close_popup();
+                    });
                 }
                 return GLib.Source.REMOVE;
             });
@@ -383,7 +415,7 @@ namespace Kappashell {
 
             ready = true;
 
-            if(stack.length > 0) {
+            if(stack.length > 0 || !requests.is_empty()) {
                 this.add_css_class("dim");
             }
 

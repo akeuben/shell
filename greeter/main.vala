@@ -57,10 +57,9 @@ public class KappashellGreeter : KappashellApplication {
                     .build()
                 )
                 .subcommand("close", new Command.Builder("Close")
-                    .description("Close a given popup")
-                    .argument(new EnumArgument("side", SIDES))
+                    .description("Close the currently visible popup")
                     .handler((ctx) => {
-                        ctx.app.closePopup(ctx.get_string("side"));
+                        ctx.app.closePopup();
                     })
                     .build()
                 )

@@ -87,14 +87,24 @@ public abstract class KappashellApplication : Gtk.Application {
         popups.open_popup(content, anchor);
     }
 
-    public void closePopup(string side) {
-        var anchor = Astal.WindowAnchor.NONE;
-        if(side == "left") anchor = Astal.WindowAnchor.LEFT;
-        else if(side == "right") anchor = Astal.WindowAnchor.RIGHT;
-        else if(side == "top") anchor = Astal.WindowAnchor.TOP;
-        else if(side == "bottom") anchor = Astal.WindowAnchor.BOTTOM;                            
+    public async RequestResult openRequest(Request request) {
+        popups.open_request(request);
 
-        popups.close_popup(anchor);
+        SourceFunc resume = openRequest.callback;
+        RequestResult? result = null;
+
+        request.resolved.connect((res) => {
+            result = res;
+            resume();
+        });
+
+        yield;
+
+        return result;
+    }
+
+    public void closePopup() {
+        popups.close_popup();
     }
 
     private void sync_monitors() {

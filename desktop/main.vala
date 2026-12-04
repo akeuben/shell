@@ -1,6 +1,7 @@
 using Kappashell;
 
 private const string[] SIDES = {"left", "right", "top", "bottom"};
+private const string[] REQUEST_TYPES = {"secret", "text", "option"};
 
 public class KappashellDesktop : KappashellApplication { 
 
@@ -30,8 +31,9 @@ public class KappashellDesktop : KappashellApplication {
             .description("A custom desktop shell")
             .subcommand("debug", new Command.Builder("debug")
                 .description("Display the debugger")
-                .handler(() => {
+                .handler((_, ret) => {
                     Gtk.Window.set_interactive_debugging(true);
+                    ret();
                 })
                 .build()
             )
@@ -41,7 +43,7 @@ public class KappashellDesktop : KappashellApplication {
                     .description("Open a given popup")
                     .argument(new StringArgument("popup"))
                     .argument(new EnumArgument("side", SIDES))
-                    .handler((ctx) => {
+                    .handler((ctx, ret) => {
                         var popup = ctx.get_string("popup");
                         if(!ctx.app.popups.popup_exists(popup)) {
                             ctx.printerr("Invalid popup: %s. Valid popups: ", popup);                   
@@ -49,17 +51,76 @@ public class KappashellDesktop : KappashellApplication {
                                 ctx.printerr("%s ", p);
                             }
                             ctx.printerr("\n");
+                            ret();
                             return;
                         }
                         ctx.app.openPopup(popup, ctx.get_string("side"));
+                        ret();
                     })
                     .build()
                 )
                 .subcommand("close", new Command.Builder("Close")
-                    .description("Close a given popup")
-                    .argument(new EnumArgument("side", SIDES))
-                    .handler((ctx) => {
-                        ctx.app.closePopup(ctx.get_string("side"));
+                    .description("Close the currently visibe popup")
+                    .handler((ctx, ret) => {
+                        ctx.app.closePopup();
+                        ret();
+                    })
+                    .build()
+                )
+                .build()
+            )
+            .subcommand("request", new Command.Builder("Request")
+                .description("Request an input from the user")
+                .subcommand("secret", new Command.Builder("Secret")
+                    .description("Request a secret from the user")
+                    .argument(new StringArgument("title"))
+                    .argument(new StringArgument("description"))
+                    .handler((ctx, ret) => {
+                        var request = new SecretRequest();
+                        request.title = ctx.get_string("title");
+                        request.description = ctx.get_string("description");
+
+                        ctx.app.openRequest.begin(request, (_, res) => {
+                            var result = ctx.app.openRequest.end(res);
+                            ctx.print("%s", result.value ?? "");
+                            ret();
+                        });
+                    })
+                    .build()
+                )
+                .subcommand("text", new Command.Builder("Text")
+                    .description("Request plain text from the user")
+                    .argument(new StringArgument("title"))
+                    .argument(new StringArgument("description"))
+                    .handler((ctx, ret) => {
+                        var request = new TextRequest();
+                        request.title = ctx.get_string("title");
+                        request.description = ctx.get_string("description");
+
+                        ctx.app.openRequest.begin(request, (_, res) => {
+                            var result = ctx.app.openRequest.end(res);
+                            ctx.print("%s", result.value ?? "");
+                            ret();
+                        });
+                    })
+                    .build()
+                )
+                .subcommand("option", new Command.Builder("Option")
+                    .description("Request the user to select an option")
+                    .argument(new StringArgument("title"))
+                    .argument(new StringArgument("description"))
+                    .argument(new StringArgument("options"))
+                    .handler((ctx, ret) => {
+                        var request = new OptionRequest();
+                        request.title = ctx.get_string("title");
+                        request.description = ctx.get_string("description");
+                        request.options = ctx.get_string("options").split(";", -1);
+
+                        ctx.app.openRequest.begin(request, (_, res) => {
+                            var result = ctx.app.openRequest.end(res);
+                            ctx.print("%s", result.value ?? "");
+                            ret();
+                        });
                     })
                     .build()
                 )

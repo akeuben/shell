@@ -29,7 +29,7 @@ namespace Kappashell {
      * answered exactly once: either with a value or by being cancelled
      * (Escape, a click outside, or closing the popup on its side).
      */
-    public abstract class Request : Object {
+    public abstract class Request : PopupContent {
         public string title { get; set; default = ""; }
         public string description { get; set; default = ""; }
 
@@ -37,9 +37,6 @@ namespace Kappashell {
         public signal void resolved(RequestResult result);
 
         private bool done = false;
-
-        /** Builds the widget that is shown for this request. */
-        public abstract Gtk.Widget build();
 
         /** Called once the request is on screen, to put focus where typing should go. */
         public virtual void focus() {}
@@ -95,7 +92,7 @@ namespace Kappashell {
     public class SecretRequest : Request {
         private Gtk.PasswordEntry? entry = null;
 
-        public override Gtk.Widget build() {
+        public override Gtk.Widget build(PopupEnvironment environment) {
             var box = build_frame();
 
             entry = new Gtk.PasswordEntry();
@@ -123,7 +120,7 @@ namespace Kappashell {
 
         private Gtk.Entry? entry = null;
 
-        public override Gtk.Widget build() {
+        public override Gtk.Widget build(PopupEnvironment environment) {
             var box = build_frame();
 
             entry = new Gtk.Entry();
@@ -146,7 +143,7 @@ namespace Kappashell {
 
         private Gtk.Button? first = null;
 
-        public override Gtk.Widget build() {
+        public override Gtk.Widget build(PopupEnvironment environment) {
             var box = build_frame();
 
             var actions = new Gtk.Box(options.length > 3 ? Gtk.Orientation.VERTICAL : Gtk.Orientation.HORIZONTAL, 8);

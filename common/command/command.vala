@@ -13,7 +13,7 @@ namespace Kappashell {
         return result;
     }
 
-    public delegate void HandleCommand(Context ctx);
+    public delegate void HandleCommand(Context ctx, SourceFunc callback);
     private delegate void print_literal(string msg);
 
     public class CommandLine {
@@ -186,30 +186,30 @@ namespace Kappashell {
             this.name = name;
         }
         
-        public void execute(CommandLine cmdline) {
-            execute_internal("", cmdline.get_arguments(), cmdline);
+        public async void execute(CommandLine cmdline) {
+            yield execute_internal("", cmdline.get_arguments(), cmdline);
         }
 
-        private void execute_internal(string prefix, string[] argv, CommandLine cmdline) {
+        private async void execute_internal(string prefix, string[] argv, CommandLine cmdline) {
             var cmd = prefix + " " + argv[0];
             argv = argv[1:argv.length];
 
             if(this.kind == CommandType.LEAF) 
                 try {
-                    execute_leaf(argv, cmd, cmdline);
+                    yield execute_leaf(argv, cmd, cmdline);
                 } catch(ParseError e) {
                     print_usage(e, cmd, cmdline);
                 }
             else
                 try {
-                    execute_node(argv, cmd, cmdline);
+                    yield execute_node(argv, cmd, cmdline);
                 } catch(ParseError e) {
                     print_usage(e, cmd, cmdline);
                 }
 
         }
 
-        private void execute_leaf(string[] argv, string cmd, CommandLine cmdline) throws ParseError {
+        private async void execute_leaf(string[] argv, string cmd, CommandLine cmdline) throws ParseError {
             var ctx = new Context(cmdline, KappashellApplication.instance);
 
             if(argv.length != args.length()) {
@@ -225,10 +225,25 @@ namespace Kappashell {
                 i++;
             }
 
-            handler(ctx);
+            var done = false;
+            var waiting = false;
+
+            handler(ctx, () => {
+                if(done) return false;                 // ignore a second call
+                done = true;
+                if(waiting) {
+                    Idle.add(execute_leaf.callback);   // resume after the yield
+                }
+                return false;
+            });
+
+            if(!done) {
+                waiting = true;
+                yield;
+            }
         }
 
-        private void execute_node(string[] argv, string cmd, CommandLine cmdline) throws ParseError {
+        private async void execute_node(string[] argv, string cmd, CommandLine cmdline) throws ParseError {
             if(argv.length == 0) {
                 throw new ParseError.INVALID_FORMAT("No subcommand provided!");
             }
@@ -238,7 +253,7 @@ namespace Kappashell {
                 throw new ParseError.INVALID_FORMAT("Unknown subcommand %s".printf(argv[0]));
             }
 
-            subcommand.execute_internal(cmd, argv, cmdline);
+            yield subcommand.execute_internal(cmd, argv, cmdline);
         }
 
         private void print_usage(ParseError e, string cmd, CommandLine cmdline) {

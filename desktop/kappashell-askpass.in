@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+prompt="${1:-Authentication required}"
+
+exec @SHELL_EXECUTABLE@ request secret \
+    "Administrator authentication" \
+    "$prompt"
