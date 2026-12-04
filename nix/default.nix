@@ -1,7 +1,10 @@
-{pkgs, astal, system}: pkgs.stdenv.mkDerivation { 
-    pname = "kappashell-desktop";
+{pkgs, astal, system}: let 
+    pname = "kappashell";
     version = "0.1.0";
-    src = ../.;
+in pkgs.stdenv.mkDerivation { 
+    inherit pname version;
+
+    src = ./..;
 
     nativeBuildInputs = with pkgs; [
         meson
@@ -30,7 +33,9 @@
             powerprofiles 
             tray 
             bluetooth
-            hyprland
+            (hyprland.overrideAttrs (old: {
+                patches = (old.patches or []) ++ [./patches/astal-hyprland-special-workspace-id.patch];
+            }))
             wl
         ];
         deps = with pkgs; [
@@ -44,4 +49,9 @@
         ];
     in 
         astalDeps ++ deps;
+        
+    preFixup = ''
+        glib-compile-schemas --strict \
+            "$out/share/gsettings-schemas/${pname}-${version}/glib-2.0/schemas"
+    '';
 }

@@ -81,7 +81,7 @@ namespace Kappashell {
                 label.halign = Gtk.Align.START;
                 label.xalign = 0;
                 label.wrap = true;
-                label.max_width_chars = 48;
+                label.max_width_chars = 80;
                 box.append(label);
             }
 

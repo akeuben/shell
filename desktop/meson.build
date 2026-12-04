@@ -16,8 +16,8 @@ wrapper_config.set(
 )
 
 foreach name : [
-    'hyprland-dialog',
-    'pinentry',
+    'kappashell-dialog',
+    'kappashell-pinentry',
     'kappashell-askpass',
 ]
     configure_file(

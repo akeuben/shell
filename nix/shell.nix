@@ -1,6 +1,5 @@
-{pkgs, desktop, greeter, ...}: pkgs.mkShell {
+{pkgs, default, ...}: pkgs.mkShell {
     inputsFrom = [
-        desktop
-        greeter
+        default
     ];
 }

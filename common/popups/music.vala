@@ -7,6 +7,14 @@ namespace Kappashell {
             return new MusicPopup();
         }
 
+        private Gtk.Label noAutoPlayers() {
+            var label = new Gtk.Label("No active audio players.");
+            label.halign = Gtk.Align.FILL;
+            label.hexpand = true;
+            label.xalign = 0.5f;
+            return label;
+        }
+
         public override Gtk.Widget build (Kappashell.PopupEnvironment environment) {
             if (mpris == null) {
                 mpris = AstalMpris.get_default();
@@ -23,7 +31,7 @@ namespace Kappashell {
             }
 
             if(carousel.get_n_pages() == 0) {
-                carousel.append(new Gtk.Label("No active audio players."));
+                carousel.append(noAutoPlayers());
             }
 
             mpris.player_added.connect((player) => {
@@ -43,7 +51,7 @@ namespace Kappashell {
                     current = current.get_next_sibling();
                 }
                 if(carousel.get_n_pages() == 0) {
-                    carousel.append(new Gtk.Label("No active audio players."));
+                    carousel.append(noAutoPlayers());
                 }
             });
 
@@ -113,11 +121,18 @@ namespace Kappashell {
             info_box.hexpand = true;
 
             title_label = new Gtk.Label(player.title);
+            title_label.add_css_class("header");
+            title_label.ellipsize = Pango.EllipsizeMode.MIDDLE;
+            title_label.margin_start = 20;
+            title_label.margin_end = 20;
             title_label.add_css_class("connectable-title");
             title_notify_id = player.notify["title"].connect(() => title_label.label = player.title);
             info_box.append(title_label);
 
             album_artist_label = new Gtk.Label(compute_album_artist(player.album, player.artist));
+            album_artist_label.ellipsize = Pango.EllipsizeMode.MIDDLE;
+            album_artist_label.margin_start = 20;
+            album_artist_label.margin_end = 20;
             album_notify_id = player.notify["album"].connect(() => update_album_artist());
             artist_notify_id = player.notify["artist"].connect(() => update_album_artist());
             info_box.append(album_artist_label);

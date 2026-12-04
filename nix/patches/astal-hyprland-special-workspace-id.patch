@@ -1,0 +1,5 @@
+--- a/src/monitor.vala
++++ b/src/monitor.vala
+@@ -69,1 +69,1 @@
+-            (int)obj.get_object_member("specialWorkspace").get_int_member("id")
++            (int)obj.get_object_member("specialWorkspace").get_int_member_with_default("id", 0)

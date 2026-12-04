@@ -1,5 +1,5 @@
 {pkgs, astal, system}: let 
-    pname = "kappashell-greeter";
+    pname = "kappashell";
     version = "0.1.0";
 in pkgs.stdenv.mkDerivation { 
     inherit pname version;
@@ -33,7 +33,9 @@ in pkgs.stdenv.mkDerivation {
             powerprofiles 
             tray 
             bluetooth
-            hyprland
+            (hyprland.overrideAttrs (old: {
+                patches = (old.patches or []) ++ [./patches/astal-hyprland-special-workspace-id.patch];
+            }))
             wl
         ];
         deps = with pkgs; [

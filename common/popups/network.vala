@@ -138,7 +138,7 @@ namespace Kappashell {
         // enable switch and scan controls. `device` is the NM device used for
         // status and IP, and may be a user-configured interface.
         public NetworkDetailsWidget(string title_text, NM.Device? device, AstalNetwork.Wifi? wifi) {
-            Object(orientation: Gtk.Orientation.VERTICAL, spacing: 10);
+            Object(orientation: Gtk.Orientation.VERTICAL, spacing: 0);
             this.device = device;
             this.wifi = wifi;
 
@@ -150,9 +150,13 @@ namespace Kappashell {
             var title = new Gtk.Label(title_text);
             title.hexpand = true;
             title.halign = Gtk.Align.CENTER;
+            title.margin_top = 10;
+            title.add_css_class("header");
             append(title);
 
             var section = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
+            section.margin_start = 10;
+            section.margin_end = 10;
             section.hexpand = true;
             append(section);
 
